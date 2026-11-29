@@ -91,3 +91,20 @@ export interface RiilHistory {
   verified: boolean
   akun?: Akun
 }
+
+export interface PengajuanDana {
+  id: number
+  kode_pengajuan: string
+  akun_id: number
+  penanggung_jawab_id: number
+  penginput_id: number
+  judul_kegiatan: string
+  jumlah_diajukan: number
+  tanggal_pencairan: string
+  status: 'pending' | 'disetujui' | 'ditolak'
+  catatan?: string | null
+  akun?: Akun
+  penanggung_jawab?: PenanggungJawab
+  penginput?: User
+  created_at?: string
+}
