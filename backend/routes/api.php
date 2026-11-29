@@ -9,6 +9,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\MutasiRekeningController;
 use App\Http\Controllers\PenanggungJawabController;
+use App\Http\Controllers\PengajuanDanaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\UserController;
@@ -150,5 +151,14 @@ Route::middleware('auth:sanctum')->group(function () {
          */
         Route::apiResource('transaksi', TransaksiController::class)
             ->except(['show']);
+
+        /**
+         * Route untuk manajemen pengajuan dana kegiatan
+         */
+        Route::prefix('pengajuan-dana')->controller(PengajuanDanaController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::patch('/{id}/status', 'updateStatus');
+        });
     });
 });

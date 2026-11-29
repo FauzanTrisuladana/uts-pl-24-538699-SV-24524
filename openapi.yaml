@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: API Pengajuan Dana Kegiatan - Akuntansi Pemuda Nogotirto V
+  version: 1.0.0
+  description: Kontrak API untuk fitur pengajuan dana kegiatan oleh Bendahara.
+servers:
+  - url: http://localhost:8007/api
+    description: Server Backend Lokal (Podman Compose)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    PengajuanDana:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        kode_pengajuan:
+          type: string
+          maxLength: 30
+          example: PD-2026-001
+        akun_id:
+          type: integer
+          example: 1
+        penanggung_jawab_id:
+          type: integer
+          example: 1
+        penginput_id:
+          type: integer
+          example: 1
+        judul_kegiatan:
+          type: string
+          maxLength: 120
+          example: Lomba Kemerdekaan RT 05
+        jumlah_diajukan:
+          type: integer
+          minimum: 10000
+          example: 350000
+        tanggal_pencairan:
+          type: string
+          format: date
+          example: "2026-12-01"
+        status:
+          type: string
+          enum: [pending, disetujui, ditolak]
+          example: pending
+        catatan:
+          type: string
+          nullable: true
+          example: Pembelian perlengkapan lomba
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreatePengajuanDanaRequest:
+      type: object
+      required:
+        - kode_pengajuan
+        - akun_id
+        - penanggung_jawab_id
+        - judul_kegiatan
+        - jumlah_diajukan
+        - tanggal_pencairan
+      properties:
+        kode_pengajuan:
+          type: string
+          maxLength: 30
+          example: PD-2026-001
+        akun_id:
+          type: integer
+          example: 1
+        penanggung_jawab_id:
+          type: integer
+          example: 1
+        judul_kegiatan:
+          type: string
+          maxLength: 120
+          example: Lomba Kemerdekaan RT 05
+        jumlah_diajukan:
+          type: integer
+          minimum: 10000
+          example: 350000
+        tanggal_pencairan:
+          type: string
+          format: date
+          example: "2026-12-01"
+        catatan:
+          type: string
+          nullable: true
+          example: Uang muka operasional
+
+    UpdateStatusRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [disetujui, ditolak]
+          example: disetujui
+        catatan:
+          type: string
+          nullable: true
+          example: Disetujui oleh bendahara
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Validasi gagal
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+paths:
+  /pengajuan-dana:
+    get:
+      summary: Daftar pengajuan dana kegiatan
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daftar pengajuan dana berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Data pengajuan dana berhasil diambil
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PengajuanDana"
+        "401":
+          description: Tidak terautentikasi (token tidak ada atau tidak valid)
+        "403":
+          description: Ditolak (bukan role bendahara)
+
+    post:
+      summary: Buat pengajuan dana kegiatan baru
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePengajuanDanaRequest"
+      responses:
+        "201":
+          description: Pengajuan dana berhasil dibuat dengan status awal pending
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Pengajuan dana berhasil dibuat
+                  data:
+                    $ref: "#/components/schemas/PengajuanDana"
+        "401":
+          description: Tidak terautentikasi
+        "403":
+          description: Ditolak (bukan role bendahara)
+        "422":
+          description: Pelanggaran validasi atau aturan bisnis (kuota pending > 2, plafon kas 17 an > 500000, melebihi saldo akun, atau kode duplikat)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pengajuan-dana/{id}/status:
+    patch:
+      summary: Ubah status pengajuan dana (disetujui atau ditolak)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStatusRequest"
+      responses:
+        "200":
+          description: Status pengajuan dana berhasil diperbarui
+        "401":
+          description: Tidak terautentikasi
+        "403":
+          description: Ditolak (bukan role bendahara)
+        "404":
+          description: Pengajuan dana tidak ditemukan
+        "422":
+          description: Status tidak valid

@@ -1,0 +1,7 @@
+5f7164e docs(p11b): langkah 6 - rekam perintah.sh, bukti log tee merah-hijau, dan screenshot fitur
+f2abe93 feat(p11b): langkah 5 - integrasi halaman pengajuan dana di frontend dan verifikasi compose
+543b0db feat(p11b): langkah 4 - implementasi endpoint pengajuan dana hingga tes hijau (TDD green)
+38d4e98 test(p11b): langkah 3 - tulis PengajuanDanaTest sebelum implementasi kode (TDD red)
+e391f21 feat(p11b): langkah 2 - tambah erd.md, migrasi pengajuan_dana, model, dan openapi.yaml
+62988d6 docs(p11b): langkah 1 - tulis PRD.md, plan.md, dan AGENTS.md
+dce23d2 fix(test): preserve RefreshDatabase transaction state in health failure test
