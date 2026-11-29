@@ -129,3 +129,48 @@ curl -s http://localhost:9090/api/v1/alerts
 git add documentation/image/p11/ documentation/document/perintah.sh documentation/document/p11-backend-start.txt documentation/document/p11-targets-recovered.txt
 git commit -m "docs(monitoring): add FIRING alert and recovery verification screenshots and logs"
 git push origin feature/monitoring-prometheus-grafana
+
+# ==============================================================================
+# PERINTAH PERTEMUAN 11B (TUGAS 8): FITUR PENGAJUAN DANA (SDLC & TDD)
+# ==============================================================================
+
+# 1. Pembuatan feature branch baru untuk fitur pengajuan dana
+git checkout -b feature/pengajuan-dana
+
+# 2. Langkah 1: tulis PRD.md, plan.md, dan AGENTS.md -> commit & push
+git add PRD.md plan.md AGENTS.md
+git commit -m "docs(p11b): langkah 1 - tulis PRD.md, plan.md, dan AGENTS.md"
+git push -u origin feature/pengajuan-dana
+
+# 3. Langkah 2: tulis erd.md, migrasi, model, openapi.yaml -> migrate & commit
+cd backend && php artisan migrate --force && cd ..
+git add erd.md backend/database/migrations/2026_11_29_000001_create_pengajuan_dana_table.php backend/app/Models/PengajuanDana.php openapi.yaml
+git commit -m "feat(p11b): langkah 2 - tambah erd.md, migrasi pengajuan_dana, model, dan openapi.yaml"
+git push origin feature/pengajuan-dana
+
+# 4. Langkah 3 (TDD Red): tulis PengajuanDanaTest & buktikan gagal (404) -> commit
+cd backend && ./vendor/bin/phpunit tests/Feature/PengajuanDanaTest.php --colors=never 2>&1 | tee ../documentation/document/p11b-test-red.txt && cd ..
+git add backend/tests/Feature/PengajuanDanaTest.php
+git commit -m "test(p11b): langkah 3 - tulis PengajuanDanaTest sebelum implementasi kode (TDD red)"
+git push origin feature/pengajuan-dana
+
+# 5. Langkah 4 (TDD Green): implementasi controller & routes tanpa mengubah tes -> buktikan hijau & commit
+cd backend && ./vendor/bin/phpunit tests/Feature/PengajuanDanaTest.php --colors=never 2>&1 | tee ../documentation/document/p11b-test-green.txt
+php artisan test && cd ..
+git diff HEAD~1 HEAD -- backend/tests/Feature/PengajuanDanaTest.php 2>&1 | tee documentation/document/p11b-test-diff.txt
+git add backend/app/Http/Controllers/PengajuanDanaController.php backend/routes/api.php
+git commit -m "feat(p11b): langkah 4 - implementasi endpoint pengajuan dana hingga tes hijau (TDD green)"
+git push origin feature/pengajuan-dana
+
+# 6. Langkah 5: integrasi frontend Vue, build, & rebuild/recreate Podman Compose
+cd frontend && npm run build && cd ..
+git add frontend/src/types/index.ts frontend/src/services/pengajuanDanaService.ts frontend/src/views/PengajuanDanaView.vue frontend/src/router/index.ts frontend/src/components/layout/AppLayout.vue
+git commit -m "feat(p11b): langkah 5 - integrasi halaman pengajuan dana di frontend dan verifikasi compose"
+git push origin feature/pengajuan-dana
+podman compose build backend frontend && podman compose up -d --force-recreate backend frontend
+
+# 7. Langkah 6: rekam log perintah, bukti git log, dan screenshot fitur
+git log --oneline -n 7 2>&1 | tee documentation/document/p11b-git-log.txt
+git add documentation/document/perintah.sh documentation/document/p11b-*.txt documentation/image/p11b/
+git commit -m "docs(p11b): langkah 6 - rekam perintah.sh, bukti log tee merah-hijau, dan screenshot fitur"
+git push origin feature/pengajuan-dana

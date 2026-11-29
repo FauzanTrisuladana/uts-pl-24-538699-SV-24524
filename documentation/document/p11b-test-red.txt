@@ -1,0 +1,71 @@
+{
+  "tool": "phpunit",
+  "result": "failed",
+  "tests": 6,
+  "passed": 0,
+  "assertions": 6,
+  "duration_ms": 3533,
+  "failed": 6,
+  "failures": [
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_bendahara_can_create_and_list_pengajuan_dana",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 48,
+      "message": "Expected response status code [201] but received 404.\nFailed asserting that 404 is identical to 201.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:48"
+      ]
+    },
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_third_pending_pengajuan_for_same_penanggung_jawab_is_rejected_422",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 95,
+      "message": "Expected response status code [422] but received 404.\nFailed asserting that 404 is identical to 422.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:95"
+      ]
+    },
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_pengajuan_exceeding_kas_17an_plafon_or_akun_balance_is_rejected_422",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 126,
+      "message": "Expected response status code [422] but received 404.\nFailed asserting that 404 is identical to 422.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:126"
+      ]
+    },
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_duplicate_kode_pengajuan_or_below_minimum_amount_is_rejected_422",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 176,
+      "message": "Expected response status code [422] but received 404.\nFailed asserting that 404 is identical to 422.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:176"
+      ]
+    },
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_non_bendahara_is_rejected_403",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 190,
+      "message": "Expected response status code [403] but received 404.\nFailed asserting that 404 is identical to 403.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:190"
+      ]
+    },
+    {
+      "test": "Tests\\Feature\\PengajuanDanaTest::test_bendahara_can_update_status",
+      "file": "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php",
+      "line": 221,
+      "message": "Expected response status code [200] but received 404.\nFailed asserting that 404 is identical to 200.",
+      "trace": [
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:46",
+        "/home/fratsia/Kuliah/Semester 5/Konstruksi dan Evolusi Perangkat Lunak/uts-pl-24-538699-SV-24524/backend/tests/Feature/PengajuanDanaTest.php:221"
+      ]
+    }
+  ]
+}
