@@ -41,15 +41,11 @@ class HealthAndLoggingTest extends TestCase
 
     public function test_health_endpoint_returns_503_when_database_fails(): void
     {
-        $defaultConn = config('database.default');
-        $origPort = config("database.connections.{$defaultConn}.port");
-        $origDb = config("database.connections.{$defaultConn}.database");
+        $origDbManager = DB::getFacadeRoot();
 
         try {
-            DB::disconnect();
-            config(["database.connections.{$defaultConn}.port" => 9999]);
-            config(["database.connections.{$defaultConn}.database" => '/non_existent_directory/invalid.sqlite']);
-            DB::purge($defaultConn);
+            DB::shouldReceive('connection')
+                ->andThrow(new \PDOException('SQLSTATE[HY000] [2002] Connection refused'));
 
             $response = $this->getJson('/health');
 
@@ -61,11 +57,7 @@ class HealthAndLoggingTest extends TestCase
             $this->assertContains('database', $response->json('failed_components'));
             $this->assertEquals('unhealthy', $response->json('checks.database.status'));
         } finally {
-            DB::disconnect();
-            config(["database.connections.{$defaultConn}.port" => $origPort]);
-            config(["database.connections.{$defaultConn}.database" => $origDb]);
-            DB::purge($defaultConn);
-            DB::reconnect($defaultConn);
+            DB::swap($origDbManager);
         }
     }
 
