@@ -68,6 +68,12 @@ const router = createRouter({
       component: () => import('@/views/UsersView.vue'),
       meta: { requiresAuth: true, requiresBendahara: true },
     },
+    {
+      path: '/pengajuan-dana',
+      name: 'pengajuan-dana',
+      component: () => import('@/views/PengajuanDanaView.vue'),
+      meta: { requiresAuth: true, requiresBendahara: true },
+    },
   ],
 })
 

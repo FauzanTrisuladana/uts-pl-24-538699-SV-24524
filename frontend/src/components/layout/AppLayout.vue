@@ -33,6 +33,7 @@ const navigationItems = [
   { name: 'Akun Keuangan', path: '/akun', icon: CreditCard },
   { name: 'History Riil', path: '/history-riil', icon: History },
   { name: 'Laporan Keuangan', path: '/laporan', icon: FileText },
+  { name: 'Pengajuan Dana', path: '/pengajuan-dana', icon: FileText, bendaharaOnly: true },
   { name: 'Manajemen Pengguna', path: '/users', icon: Users, bendaharaOnly: true },
   { name: 'Profil Saya', path: '/profile', icon: UserIcon },
 ]
