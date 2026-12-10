@@ -102,7 +102,7 @@ git push origin feature/monitoring-prometheus-grafana
 cd documentation/image/p11 && mv Screenshot_20261113_121249.png targets-up.png && mv Screenshot_20261113_121329.png grafana-login.png && mv Screenshot_20261113_121407.png grafana-dashboard.png && cd ../../..
 
 # 12. Verifikasi keamanan Grafana: admin/admin ditolak (401), password baru berhasil (200)
-(curl -s -i -u "admin:admin" http://localhost:3002/api/org | head -n 5; echo "---"; curl -s -i -u "admin:KeplGrafana2026!" http://localhost:3002/api/org | head -n 10) 2>&1 | tee documentation/document/p11-grafana-auth.txt
+(curl -s -i -u "admin:admin" http://localhost:3002/api/org | head -n 5; echo "---"; curl -s -i -u "admin:${GRAFANA_ADMIN_PASSWORD}" http://localhost:3002/api/org | head -n 10) 2>&1 | tee documentation/document/p11-grafana-auth.txt
 
 # 13. Simulasi alarm: mematikan layanan backend secara sengaja untuk memicu alert LayananBackendMati
 podman compose stop backend 2>&1 | tee documentation/document/p11-backend-stop.txt
