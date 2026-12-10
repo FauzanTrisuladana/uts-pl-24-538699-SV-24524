@@ -1,52 +1,43 @@
 # ==============================================================================
-# TAHAP 1: BUILDER (Tahap Membangun Aplikasi Vue)
-# Lingkungan build: Node.js 24 Alpine, kompilasi TypeScript dan bundler Vite.
+# TAHAP 1: BUILDER (Image Dikunci dengan Digest)
 # ==============================================================================
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
 
 WORKDIR /app
 
-# Pasang pnpm untuk manajemen dependensi yang cepat dan deterministik
 RUN npm install -g pnpm@10
 
-# Salin berkas manifes dependensi terlebih dahulu agar memanfaatkan cache lapisan Docker
 COPY package.json pnpm-lock.yaml* package-lock.json* ./
 
-# Pasang seluruh dependensi build
 RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else npm ci; fi
 
-# Salin seluruh kode sumber proyek ke container builder
 COPY . .
 
-# Argument build untuk URL API (dapat dioverride via build-args, default ke /api untuk reverse proxy Nginx)
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=${VITE_API_URL}
 
-# Bangun aplikasi Vue.js untuk mode produksi (output ke /app/dist)
 RUN if [ -f pnpm-lock.yaml ]; then pnpm run build; else npm run build; fi
 
 
 # ==============================================================================
-# TAHAP 2: RUNNER (Tahap Menyajikan Aplikasi dengan Nginx)
-# Image runtime ramping Nginx Alpine (tanpa node, tanpa npm/pnpm, tanpa node_modules).
+# TAHAP 2: RUNNER (Nginx Alpine Non-Root, Port 8080)
 # ==============================================================================
-FROM nginx:1.27-alpine AS runner
+FROM nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 AS runner
 
-# Pasang curl untuk healthcheck monitoring
-RUN apk add --no-cache curl
+RUN apk add --no-cache curl \
+    && sed -i 's|/var/run/nginx.pid|/tmp/nginx.pid|g' /etc/nginx/nginx.conf \
+    && sed -i 's|^user  nginx;|# user nginx;|g' /etc/nginx/nginx.conf \
+    && mkdir -p /var/cache/nginx /var/run/nginx /tmp/nginx \
+    && chown -R nginx:nginx /var/cache/nginx /var/run/nginx /tmp/nginx /etc/nginx/conf.d /usr/share/nginx/html
 
-# Salin konfigurasi kustom Nginx untuk routing SPA dan reverse proxy API
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx --from=builder /app/dist /usr/share/nginx/html
 
-# Salin berkas static aset hasil build dari tahap builder ke direktori html Nginx
-COPY --from=builder /app/dist /usr/share/nginx/html
+USER nginx
 
-# Konfigurasi HEALTHCHECK untuk memantau ketersediaan server web Nginx
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD curl -f http://127.0.0.1/ || exit 1
+    CMD curl -f http://127.0.0.1:8080/ || exit 1
 
-# Port HTTP standar yang diekspos
-EXPOSE 80
+EXPOSE 8080
 
-# Jalankan server web Nginx di foreground
 CMD ["nginx", "-g", "daemon off;"]

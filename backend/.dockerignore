@@ -1,8 +1,15 @@
-vendor
 .git
 .gitignore
 .env
 .env.*
+node_modules
+vendor
+tests
+phpunit.xml
+.phpunit.result.cache
+*.md
+Dockerfile
+.dockerignore
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
