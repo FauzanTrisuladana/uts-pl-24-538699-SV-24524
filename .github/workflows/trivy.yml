@@ -1,0 +1,54 @@
+name: Security Scan (Trivy)
+
+on:
+  push:
+    branches: ['main', 'dev', 'feature/**', 'chore/**']
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+jobs:
+  trivy-fs-scan:
+    name: Trivy Filesystem Scan (CRITICAL & HIGH)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Vulnerability, Secret & Misconfig Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+          scanners: 'vuln,secret,misconfig'
+          skip-dirs: 'backend/vendor,frontend/node_modules,documentation'
+
+  trivy-image-scan:
+    name: Trivy Container Image Scan (CRITICAL & HIGH)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            context: ./backend
+            dockerfile: ./backend/Dockerfile
+          - name: frontend
+            context: ./frontend
+            dockerfile: ./frontend/Dockerfile
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build ${{ matrix.name }} Image
+        run: docker build -t uts-${{ matrix.name }}:scan -f ${{ matrix.dockerfile }} ${{ matrix.context }}
+
+      - name: Run Trivy Image Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'uts-${{ matrix.name }}:scan'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
