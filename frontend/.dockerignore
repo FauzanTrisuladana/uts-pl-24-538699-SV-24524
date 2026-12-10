@@ -9,7 +9,6 @@ src/__tests__
 **/*.test.*
 **/*.spec.*
 vitest.config.ts
-tsconfig.vitest.json
 coverage
 *.md
 npm-debug.log*

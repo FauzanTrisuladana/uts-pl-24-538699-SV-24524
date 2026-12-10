@@ -1,0 +1,8 @@
+$ podman exec uts-kepl-backend whoami
+www-data
+$ podman exec uts-kepl-backend id
+uid=82(www-data) gid=82(www-data) groups=82(www-data)
+$ podman exec uts-kepl-frontend whoami
+nginx
+$ podman exec uts-kepl-frontend id
+uid=101(nginx) gid=101(nginx) groups=101(nginx)
