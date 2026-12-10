@@ -1,0 +1,6 @@
+63b1a2f docs(p12): add one-page AUDIT.md, perintah.sh, and Trivy summary
+d7c824e ci(p12): add weekly and push Trivy security workflow and record local scan results
+b9f3a77 security(p12): remove unnecessary exposed ports in compose.yml and bind monitoring to loopback
+9647c91 security(p12): harden backend/frontend Dockerfiles to pinned non-root and tighten dockerignore
+13c77f1 security(p12): rotate leaked secrets, sanitize env templates, and harden gitignore
+0fc2616 docs(p11b): langkah 6 - rekam perintah.sh, bukti log tee merah-hijau, dan screenshot fitur

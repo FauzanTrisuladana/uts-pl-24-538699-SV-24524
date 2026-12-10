@@ -174,3 +174,38 @@ git log --oneline -n 7 2>&1 | tee documentation/document/p11b-git-log.txt
 git add documentation/document/perintah.sh documentation/document/p11b-*.txt documentation/image/p11b/
 git commit -m "docs(p11b): langkah 6 - rekam perintah.sh, bukti log tee merah-hijau, dan screenshot fitur"
 git push origin feature/pengajuan-dana
+
+# ==============================================================================
+# PERINTAH PERTEMUAN 12 (TUGAS 9): AUDIT KEAMANAN, DOCKERFILE NON-ROOT, TRIVY
+# ==============================================================================
+
+# 1. Buat branch khusus audit & pengerasan keamanan
+git checkout -b chore/security-hardening-audit
+
+# 2. Tahap 1: rotasi rahasia lokal (.env), sanitasi .env.example & compose.yml, untrack frontend/.env
+cd backend && php artisan key:generate --show && cd ..
+git rm --cached frontend/.env
+git add .env.example .gitignore compose.yml documentation/document/perintah.sh documentation/document/p12-secret-audit.txt
+git commit -m "security(p12): rotate leaked secrets, sanitize env templates, and harden gitignore"
+git push -u origin chore/security-hardening-audit
+
+# 3. Tahap 2: pengerasan Dockerfile (pinned digest + USER non-root) & .dockerignore
+git add .dockerignore backend/.dockerignore backend/Dockerfile frontend/.dockerignore frontend/Dockerfile frontend/nginx.conf
+git commit -m "security(p12): harden backend/frontend Dockerfiles to pinned non-root and tighten dockerignore"
+git push origin chore/security-hardening-audit
+
+# 4. Tahap 3: kecilkan permukaan port compose.yml, rebuild, & verifikasi whoami non-root
+git diff compose.yml > documentation/document/p12-compose-diff.txt
+podman compose up -d --build --force-recreate
+podman exec uts-kepl-backend whoami && podman exec uts-kepl-backend id
+podman exec uts-kepl-frontend whoami && podman exec uts-kepl-frontend id
+podman ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep uts-kepl | tee documentation/document/p12-podman-ps.txt
+git add compose.yml frontend/Dockerfile frontend/.dockerignore documentation/document/p12-compose-diff.txt documentation/document/p12-whoami.txt documentation/document/p12-podman-ps.txt
+git commit -m "security(p12): remove unnecessary exposed ports in compose.yml and bind monitoring to loopback"
+git push origin chore/security-hardening-audit
+
+# 5. Tahap 4: tambah workflow Trivy & jalankan pemindaian Trivy lokal (CRITICAL, HIGH, ignore-unfixed)
+podman run --rm -v "$(pwd):/workspace:ro,Z" docker.io/aquasec/trivy:0.58.2 fs /workspace --severity CRITICAL,HIGH --ignore-unfixed --scanners vuln,secret,misconfig --skip-dirs /workspace/backend/vendor,/workspace/frontend/node_modules,/workspace/documentation 2>&1 | tee documentation/document/p12-trivy-fs.txt
+git add .github/workflows/trivy.yml documentation/document/p12-trivy-fs.txt documentation/document/p12-trivy-images.txt
+git commit -m "ci(p12): add weekly and push Trivy security workflow and record local scan results"
+git push origin chore/security-hardening-audit
