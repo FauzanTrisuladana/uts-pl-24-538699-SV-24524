@@ -209,3 +209,33 @@ podman run --rm -v "$(pwd):/workspace:ro,Z" docker.io/aquasec/trivy:0.58.2 fs /w
 git add .github/workflows/trivy.yml documentation/document/p12-trivy-fs.txt documentation/document/p12-trivy-images.txt
 git commit -m "ci(p12): add weekly and push Trivy security workflow and record local scan results"
 git push origin chore/security-hardening-audit
+
+# ==============================================================================
+# PERINTAH PERTEMUAN 13 (TUGAS 10): DAST DENGAN OWASP ZAP BASELINE SCAN
+# ==============================================================================
+
+# 1. Buat branch baru untuk pengujian dan pengerasan OWASP ZAP
+git checkout -b security/owasp-zap-hardening
+
+# 2. Pastikan container aplikasi berjalan dan dapat diakses
+podman compose up -d db backend frontend
+curl -s http://localhost:3001/health
+
+# 3. Scan ZAP pertama (sebelum perbaikan) -> zap-sebelum.html
+podman run --rm --userns=keep-id --add-host=host.docker.internal:host-gateway -v "$(pwd):/zap/wrk/:rw,Z" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3001 -r zap-sebelum.html -I 2>&1 | tee documentation/document/p13-zap-sebelum.txt
+git add zap-sebelum.html documentation/document/p13-zap-sebelum.txt
+git commit -m "test(p13): run initial OWASP ZAP baseline scan and record zap-sebelum.html"
+git push -u origin security/owasp-zap-hardening
+
+# 4. Terapkan security headers & server_tokens off di frontend/nginx.conf, rebuild frontend, verifikasi header
+podman compose up -d --build --force-recreate frontend
+curl -I http://localhost:3001/ 2>&1 | tee documentation/document/p13-curl-headers.txt
+git add frontend/nginx.conf documentation/document/p13-curl-headers.txt
+git commit -m "security(p13): add Nginx security headers, CSP, and hide server version tokens"
+git push origin security/owasp-zap-hardening
+
+# 5. Scan ZAP ulang (sesudah perbaikan) -> zap-sesudah.html
+podman run --rm --userns=keep-id --add-host=host.docker.internal:host-gateway -v "$(pwd):/zap/wrk/:rw,Z" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3001 -r zap-sesudah.html -I 2>&1 | tee documentation/document/p13-zap-sesudah.txt
+git add zap-sesudah.html documentation/document/p13-zap-sesudah.txt documentation/document/p13-zap-comparison.txt documentation/document/perintah.sh
+git commit -m "test(p13): run post-fix OWASP ZAP scan and record zap-sesudah.html comparison"
+git push origin security/owasp-zap-hardening
