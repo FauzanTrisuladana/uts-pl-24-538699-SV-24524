@@ -1,0 +1,16 @@
+=== PERBANDINGAN HASIL OWASP ZAP BASELINE SCAN (SEBELUM vs SESUDAH) ===
+Target: http://host.docker.internal:3001 (uts-kepl-frontend)
+Ringkasan Sebelum: WARN-NEW: 9 | PASS: 59 (7 URLs)
+Ringkasan Sesudah: WARN-NEW: 3 | PASS: 65 (7 URLs)
+
+Daftar Alert Sebelum vs Sesudah:
+1. Missing Anti-clickjacking Header [10020] (Medium)            : WARN (3)  -> PASS
+2. Content Security Policy (CSP) Header Not Set [10038] (Medium) : WARN (3)  -> PASS
+3. nginx Version with Known Vulnerabilities [20020] (Medium)     : WARN (1)  -> PASS
+4. X-Content-Type-Options Header Missing [10021] (Low)           : WARN (5)  -> PASS
+5. Server Leaks Version Info via "Server" Header [10036] (Low)   : WARN (5)  -> PASS
+6. Permissions Policy Header Not Set [10063] (Low)               : WARN (4)  -> PASS
+7. Cross-Origin-Embedder-Policy Missing/Invalid [90004] (Low)    : WARN (10) -> PASS
+8. CSP: style-src unsafe-inline [10055] (Medium)                 : N/A       -> WARN (3) [Dibiarkan: Tailwind/Vue]
+9. Storable and Cacheable Content [10049] (Informational)        : WARN (5)  -> WARN (5) [Dibiarkan: Aset SPA]
+10. Modern Web Application [10109] (Informational)               : WARN (3)  -> WARN (3) [Dibiarkan: Sifat SPA]

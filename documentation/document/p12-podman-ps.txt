@@ -1,0 +1,8 @@
+uts-kepl-cadvisor       Up About a minute (healthy)  8080/tcp
+uts-kepl-node-exporter  Up About a minute            9100/tcp
+uts-kepl-mysql          Up 28 seconds (healthy)      3306/tcp, 33060/tcp
+uts-kepl-phpmyadmin     Up 27 seconds                80/tcp
+uts-kepl-backend        Up 22 seconds (healthy)      80/tcp, 443/tcp, 2019/tcp, 443/udp
+uts-kepl-frontend       Up 22 seconds (healthy)      0.0.0.0:3001->8080/tcp, 80/tcp
+uts-kepl-prometheus     Up 21 seconds                127.0.0.1:9090->9090/tcp
+uts-kepl-grafana        Up 21 seconds                127.0.0.1:3002->3000/tcp

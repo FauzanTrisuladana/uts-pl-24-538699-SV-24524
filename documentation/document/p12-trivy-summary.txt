@@ -1,0 +1,19 @@
+=== RINGKASAN PEMINDAIAN TRIVY LOKAL (CRITICAL & HIGH, --ignore-unfixed) ===
+Tool: aquasec/trivy:0.58.2
+
+1. Filesystem Scan (vuln, secret, misconfig)
+   - Secret Scan: 0 findings (bersih)
+   - backend/composer.lock: Total 2 (HIGH: 2, CRITICAL: 0)
+     * laravel/framework v13.37.0 -> CVE-2026-142610, CVE-2026-142612 (fixed: 13.44.1 / 13.38.0)
+   - frontend/pnpm-lock.yaml: Total 1 (HIGH: 1, CRITICAL: 0)
+     * follow-redirects 1.16.1 -> CVE-2026-116689 (fixed: 1.16.2)
+
+2. Container Image Scan: uts-pl-24-538699-sv-24524_backend:latest (Alpine + PHP 8.4)
+   - Alpine OS packages: Total 19 (HIGH: 19, CRITICAL: 0)
+   - Composer packages: Total 2 (HIGH: 2, CRITICAL: 0)
+
+3. Container Image Scan: uts-pl-24-538699-sv-24524_frontend:latest (Alpine + Nginx 1.27)
+   - Alpine OS packages: Total 80 (HIGH: 77, CRITICAL: 3)
+     * brotli-libs 1.1.0-r2 -> CVE-2026-111497 (CRITICAL, fixed: 1.1.1-r0)
+     * libcrypto3 3.3.3-r0 -> CVE-2026-31789 (CRITICAL, fixed: 3.3.7-r0)
+     * libssl3 3.3.3-r0 -> CVE-2026-31789 (CRITICAL, fixed: 3.3.7-r0)

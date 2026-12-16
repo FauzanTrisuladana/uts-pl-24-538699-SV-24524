@@ -102,7 +102,7 @@ git push origin feature/monitoring-prometheus-grafana
 cd documentation/image/p11 && mv Screenshot_20261113_121249.png targets-up.png && mv Screenshot_20261113_121329.png grafana-login.png && mv Screenshot_20261113_121407.png grafana-dashboard.png && cd ../../..
 
 # 12. Verifikasi keamanan Grafana: admin/admin ditolak (401), password baru berhasil (200)
-(curl -s -i -u "admin:admin" http://localhost:3002/api/org | head -n 5; echo "---"; curl -s -i -u "admin:KeplGrafana2026!" http://localhost:3002/api/org | head -n 10) 2>&1 | tee documentation/document/p11-grafana-auth.txt
+(curl -s -i -u "admin:admin" http://localhost:3002/api/org | head -n 5; echo "---"; curl -s -i -u "admin:${GRAFANA_ADMIN_PASSWORD}" http://localhost:3002/api/org | head -n 10) 2>&1 | tee documentation/document/p11-grafana-auth.txt
 
 # 13. Simulasi alarm: mematikan layanan backend secara sengaja untuk memicu alert LayananBackendMati
 podman compose stop backend 2>&1 | tee documentation/document/p11-backend-stop.txt
@@ -174,3 +174,68 @@ git log --oneline -n 7 2>&1 | tee documentation/document/p11b-git-log.txt
 git add documentation/document/perintah.sh documentation/document/p11b-*.txt documentation/image/p11b/
 git commit -m "docs(p11b): langkah 6 - rekam perintah.sh, bukti log tee merah-hijau, dan screenshot fitur"
 git push origin feature/pengajuan-dana
+
+# ==============================================================================
+# PERINTAH PERTEMUAN 12 (TUGAS 9): AUDIT KEAMANAN, DOCKERFILE NON-ROOT, TRIVY
+# ==============================================================================
+
+# 1. Buat branch khusus audit & pengerasan keamanan
+git checkout -b chore/security-hardening-audit
+
+# 2. Tahap 1: rotasi rahasia lokal (.env), sanitasi .env.example & compose.yml, untrack frontend/.env
+cd backend && php artisan key:generate --show && cd ..
+git rm --cached frontend/.env
+git add .env.example .gitignore compose.yml documentation/document/perintah.sh documentation/document/p12-secret-audit.txt
+git commit -m "security(p12): rotate leaked secrets, sanitize env templates, and harden gitignore"
+git push -u origin chore/security-hardening-audit
+
+# 3. Tahap 2: pengerasan Dockerfile (pinned digest + USER non-root) & .dockerignore
+git add .dockerignore backend/.dockerignore backend/Dockerfile frontend/.dockerignore frontend/Dockerfile frontend/nginx.conf
+git commit -m "security(p12): harden backend/frontend Dockerfiles to pinned non-root and tighten dockerignore"
+git push origin chore/security-hardening-audit
+
+# 4. Tahap 3: kecilkan permukaan port compose.yml, rebuild, & verifikasi whoami non-root
+git diff compose.yml > documentation/document/p12-compose-diff.txt
+podman compose up -d --build --force-recreate
+podman exec uts-kepl-backend whoami && podman exec uts-kepl-backend id
+podman exec uts-kepl-frontend whoami && podman exec uts-kepl-frontend id
+podman ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep uts-kepl | tee documentation/document/p12-podman-ps.txt
+git add compose.yml frontend/Dockerfile frontend/.dockerignore documentation/document/p12-compose-diff.txt documentation/document/p12-whoami.txt documentation/document/p12-podman-ps.txt
+git commit -m "security(p12): remove unnecessary exposed ports in compose.yml and bind monitoring to loopback"
+git push origin chore/security-hardening-audit
+
+# 5. Tahap 4: tambah workflow Trivy & jalankan pemindaian Trivy lokal (CRITICAL, HIGH, ignore-unfixed)
+podman run --rm -v "$(pwd):/workspace:ro,Z" docker.io/aquasec/trivy:0.58.2 fs /workspace --severity CRITICAL,HIGH --ignore-unfixed --scanners vuln,secret,misconfig --skip-dirs /workspace/backend/vendor,/workspace/frontend/node_modules,/workspace/documentation 2>&1 | tee documentation/document/p12-trivy-fs.txt
+git add .github/workflows/trivy.yml documentation/document/p12-trivy-fs.txt documentation/document/p12-trivy-images.txt
+git commit -m "ci(p12): add weekly and push Trivy security workflow and record local scan results"
+git push origin chore/security-hardening-audit
+
+# ==============================================================================
+# PERINTAH PERTEMUAN 13 (TUGAS 10): DAST DENGAN OWASP ZAP BASELINE SCAN
+# ==============================================================================
+
+# 1. Buat branch baru untuk pengujian dan pengerasan OWASP ZAP
+git checkout -b security/owasp-zap-hardening
+
+# 2. Pastikan container aplikasi berjalan dan dapat diakses
+podman compose up -d db backend frontend
+curl -s http://localhost:3001/health
+
+# 3. Scan ZAP pertama (sebelum perbaikan) -> zap-sebelum.html
+podman run --rm --userns=keep-id --add-host=host.docker.internal:host-gateway -v "$(pwd):/zap/wrk/:rw,Z" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3001 -r zap-sebelum.html -I 2>&1 | tee documentation/document/p13-zap-sebelum.txt
+git add zap-sebelum.html documentation/document/p13-zap-sebelum.txt
+git commit -m "test(p13): run initial OWASP ZAP baseline scan and record zap-sebelum.html"
+git push -u origin security/owasp-zap-hardening
+
+# 4. Terapkan security headers & server_tokens off di frontend/nginx.conf, rebuild frontend, verifikasi header
+podman compose up -d --build --force-recreate frontend
+curl -I http://localhost:3001/ 2>&1 | tee documentation/document/p13-curl-headers.txt
+git add frontend/nginx.conf documentation/document/p13-curl-headers.txt
+git commit -m "security(p13): add Nginx security headers, CSP, and hide server version tokens"
+git push origin security/owasp-zap-hardening
+
+# 5. Scan ZAP ulang (sesudah perbaikan) -> zap-sesudah.html
+podman run --rm --userns=keep-id --add-host=host.docker.internal:host-gateway -v "$(pwd):/zap/wrk/:rw,Z" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:3001 -r zap-sesudah.html -I 2>&1 | tee documentation/document/p13-zap-sesudah.txt
+git add zap-sesudah.html documentation/document/p13-zap-sesudah.txt documentation/document/p13-zap-comparison.txt documentation/document/perintah.sh
+git commit -m "test(p13): run post-fix OWASP ZAP scan and record zap-sesudah.html comparison"
+git push origin security/owasp-zap-hardening
